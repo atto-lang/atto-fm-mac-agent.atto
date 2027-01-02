@@ -1,6 +1,6 @@
 > **AI agent instructions (organization-wide):** Before working on code, issues, or pull requests, read and follow the [organization `AGENTS.md`](https://github.com/atto-lang/.github/blob/main/AGENTS.md), including its **merge-first stealth-development policy**. Honor any repository-local `AGENTS.md`, explicit holds, and GitHub-enforced rules.
 
-# Ores LLM — Apple Silicon Local Training
+# AttoLang Mac agent — Apple Silicon training experiment
 
 ## AttoLang naming and specification migration (2026-11-18)
 
@@ -10,20 +10,28 @@ The **canonical language specification is [atto-spec](https://github.com/atto-la
 
 Keep working legacy `.ores`, CLI/package/ABI and wire identifiers until separately verified migrations. No Python tools, scripts or tests for new work; use Rust for support tools where appropriate. Feature parity claims require exact SHA/tree, target/toolchain, real compiled guest execution and positive/negative checks. Empty-step workflows and host-only tests are **not executed** guest parity evidence.
 
-A local-first language model lab for Apple Silicon, with **two separate backends**:
+The default branch contains documentation and the license. [Draft #1](https://github.com/atto-lang/atto-fm-mac-agent.atto/pull/1) proposes two local backends for Apple Silicon.
 
 1. **Ores TinyLM**: an owned, train-from-scratch, character-tokenized causal Transformer implemented with Apple MLX. It is an educational/experimental baseline, *not* a production-grade assistant.
 2. **Apple FM adapter**: optional use of the pre-installed macOS 27 `fm` command to compare inference; Apple's pretrained model is **not** trained or redistributed here.
 
-## Quick start (M4 Max or M5 Pro)
+## Inspect the TinyLM draft
+
+The archived repository's default branch lacks the training files. Use the AttoLang checkout and select the [pinned file snapshot](https://github.com/atto-lang/atto-fm-mac-agent.atto/tree/a951d9026e095582c9dfd8edb5172733686b318c) before looking for the scripts.
 
 ```sh
-git clone https://github.com/ores-truffle-oreslang/ores-fm-mac-agent.ores.git
-cd ores-fm-mac-agent.ores
+git clone https://github.com/atto-lang/atto-fm-mac-agent.atto.git
+cd atto-fm-mac-agent.atto
+git switch --detach a951d9026e095582c9dfd8edb5172733686b318c
+```
+
+The following commands belong to that historical experiment. The sample corpus leaves fewer than 128 characters for validation, so the draft uses a context of 16. The prompt matches the pinned corpus. Training and generation on the target Macs remain unverified.
+
+```sh
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-python3 scripts/train.py --text data/sample.txt --out artifacts/tiny --steps 200 --context 128
+python3 scripts/train.py --text data/sample.txt --out artifacts/tiny --steps 200 --context 16
 python3 scripts/generate.py --checkpoint artifacts/tiny --prompt "Oreslang"
 python3 -m unittest discover -s tests -v
 ```
